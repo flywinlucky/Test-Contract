@@ -47,6 +47,7 @@ const GATE_ABI = [
 const FEE = 10n ** 6n; // 1 TUSDC (6 zecimale)
 const TRUST_RDNS = "com.trustwallet.app";
 const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+const isIOS = /iPhone|iPad|iPod/i.test(navigator.userAgent);
 
 // ---------- State ----------
 const state = {
@@ -364,7 +365,16 @@ async function refresh() {
   if (!connected) {
     setSteps("connect");
     if (state.wallets.size === 0) {
-      if (isMobile) {
+      if (isIOS) {
+        // Pe iPhone, Trust Wallet refuza deep link-ul "open_url": userul lipeste linkul in cautarea din aplicatie
+        title.textContent = "Deschide site-ul din Trust Wallet";
+        sub.innerHTML = "Pe iPhone: <b>1)</b> apasă „Copiază linkul”, <b>2)</b> deschide aplicația Trust Wallet, " +
+          "<b>3)</b> apasă 🔍 (jos-dreapta), <b>4)</b> lipește linkul în căutare și deschide-l.";
+        mainButton("Copiază linkul", async () => {
+          try { await navigator.clipboard.writeText(location.href); log("Link copiat. Lipește-l în căutarea din Trust Wallet.", "ok"); }
+          catch { log(`Copiază manual: ${location.href}`, "warn"); }
+        });
+      } else if (isMobile) {
         title.textContent = "Deschide site-ul în Trust Wallet";
         sub.textContent = "Butonul deschide aplicația Trust Wallet cu acest site în browserul ei, unde poți semna.";
         $("btnDeepLink").href = `https://link.trustwallet.com/open_url?coin_id=60&url=${encodeURIComponent(location.href)}`;
