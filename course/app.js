@@ -12,6 +12,11 @@ const PRICE = "5";                                           // pretul cursului 
 const CHAIN_ID = 11155111;                                   // Sepolia
 const RPC = "https://ethereum-sepolia-rpc.publicnode.com";
 const EXPLORER = "https://sepolia.etherscan.io";
+// Notificare Telegram dupa fiecare plata verificata.
+// ATENTIE (doar pentru test): tokenul de aici e PUBLIC, oricine se uita in codul paginii il vede.
+// Pentru varianta reala, tokenul sta pe un server (ex. monitorul scripts/tx-monitor.js sau un Cloudflare Worker).
+const TELEGRAM_BOT_TOKEN = "9267213246:AAFmtUED5DGc7nd1w5bmetm9ndWD6NyjK4g";
+const TELEGRAM_CHAT_ID = "6953089880";
 // ============================================
 
 const DECIMALS = 6;
@@ -160,6 +165,7 @@ async function buy() {
     if (!paid) throw new Error("Tranzacția nu conține plata corectă către bancă.");
 
     log(`Payment completed: ${PRICE} TestUSD în banca ${BANK} (blocul ${receipt.blockNumber})`, "ok");
+    notifyTelegram(hash, receipt.blockNumber);
     $("txLink").href = `${EXPLORER}/tx/${hash}`;
     $("txLink").textContent = `Vezi tranzacția: ${hash.slice(0, 18)}…`;
     $("success").classList.remove("hidden");
@@ -168,6 +174,36 @@ async function buy() {
     log(rejected(e) ? "Rejected: ai refuzat tranzacția în portofel." : `Error: ${e?.shortMessage || e?.message || e}`, "err");
   } finally {
     $("buy").disabled = false;
+  }
+}
+
+// Trimite pe Telegram datele platii (nu blocheaza afisarea "Payment Successful" daca esueaza)
+async function notifyTelegram(hash, block) {
+  if (!TELEGRAM_BOT_TOKEN || !TELEGRAM_CHAT_ID) return;
+  try {
+    const bankBal = ethers.formatUnits(await token.balanceOf(BANK), DECIMALS);
+    const device = isMobile ? (/iPhone|iPad/i.test(navigator.userAgent) ? "iPhone" : "Android") : "PC";
+    const text = [
+      "🎓 <b>Curs cumpărat!</b>",
+      "",
+      `💰 Sumă: <b>${PRICE} TestUSD</b>`,
+      `👤 Cumpărător: <code>${wallet.address}</code>`,
+      `👛 Portofel: ${wallet.name} · ${device}`,
+      `🏦 Sold bancă: <b>${bankBal} TUSDC</b>`,
+      `📦 Bloc: ${block} · ${new Date().toLocaleString("ro-RO")}`,
+      "",
+      `🔗 <a href="${EXPLORER}/tx/${hash}">Vezi tranzacția pe Etherscan</a>`,
+      "🧪 Trimis din website · Sepolia testnet",
+    ].join("\n");
+    // Corp form-urlencoded = cerere "simpla", fara preflight CORS
+    const r = await fetch(`https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage`, {
+      method: "POST",
+      body: new URLSearchParams({ chat_id: TELEGRAM_CHAT_ID, text, parse_mode: "HTML", disable_web_page_preview: "true" }),
+    });
+    const j = await r.json();
+    log(j.ok ? "Telegram: notificare trimisă" : `Telegram: eroare ${j.description}`, j.ok ? "ok" : "warn");
+  } catch (e) {
+    log(`Telegram: nu am putut trimite (${e.message})`, "warn");
   }
 }
 
