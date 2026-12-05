@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d1117" />
+  <title>Smart C · Login cu Trust Wallet</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <span class="logo">◆</span>
+      <div>
+        <strong>Smart C</strong>
+        <small>login cu portofel + plată de intrare</small>
+      </div>
+    </div>
+    <span id="netBadge" class="badge muted">neconectat</span>
+  </header>
+
+  <main class="wrap">
+    <div class="testbanner">
+      🧪 <b>Doar TEST</b>: rulează pe <span id="targetName">testnet</span>. TUSDC și ETH-ul de aici <b>nu au valoare</b>. Folosește un portofel de test.
+    </div>
+
+    <!-- Card principal: un singur buton care te duce pas cu pas -->
+    <section class="card hero">
+      <ol class="steps" id="steps">
+        <li data-step="connect"><span class="dot"></span>Conectează portofelul</li>
+        <li data-step="network"><span class="dot"></span>Rețeaua de test</li>
+        <li data-step="login"><span class="dot"></span>Login (semnătură gratuită)</li>
+        <li data-step="pay"><span class="dot"></span>Plată intrare: 1 TUSDC</li>
+      </ol>
+
+      <h1 id="title">Se încarcă…</h1>
+      <p id="subtitle" class="hint"></p>
+
+      <div id="walletList" class="wallets"></div>
+      <a id="btnDeepLink" class="btn primary big hidden" href="#">Deschide în Trust Wallet</a>
+      <button id="btnMain" class="primary big hidden"></button>
+
+      <div id="addrBox" class="addrbox hidden">
+        <code id="addrFull"></code>
+        <button id="btnCopy" class="mini">copiază</button>
+      </div>
+
+      <div id="accessBox" class="access hidden">
+        <div class="big-emoji">✅</div>
+        <b>Ai acces!</b>
+        <p>Aici ar fi conținutul exclusiv pentru membri.</p>
+      </div>
+
+      <div class="row small-actions">
+        <button id="btnFaucet" class="link hidden">+ 1000 TUSDC de test</button>
+        <button id="btnRevoke" class="link hidden">Revoke allowance</button>
+        <button id="btnDisconnect" class="link hidden">Deconectează</button>
+      </div>
+    </section>
+
+    <details class="card">
+      <summary>Detalii despre user</summary>
+      <dl class="info">
+        <dt>Portofel</dt><dd id="iWallet">–</dd>
+        <dt>Adresă</dt><dd><code id="iAddress">–</code></dd>
+        <dt>Rețea</dt><dd id="iNetwork">–</dd>
+        <dt>Sold ETH</dt><dd id="iEth">–</dd>
+        <dt>Sold TUSDC</dt><dd id="iToken">–</dd>
+        <dt>Tranzacții trimise</dt><dd id="iNonce">–</dd>
+        <dt>Allowance către EntryGate</dt><dd id="iAllowance">–</dd>
+        <dt>Login (semnătură)</dt><dd id="iLogin">–</dd>
+        <dt>Acces plătit</dt><dd id="iAccess">–</dd>
+        <dt>Membri totali</dt><dd id="iMembers">–</dd>
+        <dt>Contracte</dt><dd id="iContracts">–</dd>
+      </dl>
+    </details>
+
+    <details class="card" open>
+      <summary>Log live <button id="btnClearLog" class="mini">golește</button></summary>
+      <ol id="log" class="log"></ol>
+    </details>
+  </main>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
