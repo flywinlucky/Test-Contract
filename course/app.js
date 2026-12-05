@@ -5,7 +5,7 @@ import { ethers } from "../lib/ethers.min.js";
 // ================== CONFIG ==================
 // Project ID gratuit de pe https://cloud.reown.com (necesar pentru WalletConnect pe telefon, din Safari/Chrome).
 // Fara el, merge doar cu extensia Trust Wallet sau din browserul din aplicatia Trust Wallet.
-const WC_PROJECT_ID = "";
+const WC_PROJECT_ID = "f1d7b1537f4bc5f57ad7d7eec7ac1d31";
 const BANK = "0xDcB034d731FeCf8EB2CFC317cC5c24ABeb50b6cE";   // portofelul care primeste banii
 const TOKEN = "0x9d15525F279EE23312B0dB701adc85068509fd74";  // TestUSD (TUSDC), 6 zecimale
 const PRICE = "5";                                           // pretul cursului in TestUSD
