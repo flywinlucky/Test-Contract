@@ -257,7 +257,18 @@ async function payFlow() {
   }
   $("subtitle").textContent = "Confirmarea 2 din 2: plata intrării în portofel.";
   log("Pas 2/2 · payEntry(). În portofel vei vedea apelul către contract.", "wallet");
-  await waitTx(await gate.payEntry(), "Plată intrare");
+  // Nodul portofelului poate sa nu fi vazut inca approve-ul -> estimarea de gas esueaza. Reincercam.
+  let tx;
+  for (let i = 1; ; i++) {
+    try { tx = await gate.payEntry(); break; }
+    catch (e) {
+      const stale = e?.code === "CALL_EXCEPTION" || /missing revert data|execution reverted/i.test(e?.message || "");
+      if (!stale || i >= 4) throw e;
+      log(`Portofelul nu vede încă approve-ul. Reîncerc în 5s… (${i}/3)`, "warn");
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+  await waitTx(tx, "Plată intrare");
   log("Bun venit! Ai acces.", "ok");
 }
 
