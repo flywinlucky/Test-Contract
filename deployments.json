@@ -8,7 +8,8 @@
   "11155111": {
     "network": "sepolia",
     "token": "0x9d15525F279EE23312B0dB701adc85068509fd74",
-    "gate": "0x2c09fcf29a6C74758a8f9Cc464f31e9D840d09E1",
+    "gate": "0xA8C06f9fCdea54555fAd9442B854dEC9C08A0d96",
+    "treasury": "0xA086Fbdc8644B5f7deC7dbD5a9E38758BAc085c7",
     "deployer": "0x31b2e2e2AeD26E7B61548C023Fe5F74A2bb9BD16"
   }
 }

@@ -43,6 +43,7 @@ const GATE_ABI = [
   "function payEntry()",
   "function hasAccess(address) view returns (bool)",
   "function totalMembers() view returns (uint256)",
+  "function treasury() view returns (address)",
 ];
 const FEE = 10n ** 6n; // 1 TUSDC (6 zecimale)
 const TRUST_RDNS = "com.trustwallet.app";
@@ -274,11 +275,12 @@ async function loadData() {
     Object.assign(d, { eth, nonce });
     if (state.dep) {
       const { token, gate } = contracts(state.read);
-      const [tok, allowance, access, members] = await Promise.all([
+      const [tok, allowance, access, members, treasury] = await Promise.all([
         token.balanceOf(state.address), token.allowance(state.address, state.dep.gate),
         gate.hasAccess(state.address), gate.totalMembers(),
+        gate.treasury().catch(() => null), // contractele vechi nu au treasury
       ]);
-      Object.assign(d, { tok, allowance, access, members });
+      Object.assign(d, { tok, allowance, access, members, treasury });
     }
   } catch (e) { log("Nu pot citi datele de pe blockchain: " + errMsg(e), "warn"); }
 }
@@ -345,6 +347,7 @@ async function refresh() {
   $("iLogin").innerHTML = connected ? (state.loggedIn ? `<span class="yes">✔ semnat</span>` : `<span class="no">nu</span>`) : "–";
   $("iAccess").innerHTML = showData && state.dep ? (d.access ? `<span class="yes">✔ DA</span>` : `<span class="no">nu</span>`) : "–";
   $("iMembers").textContent = showData && state.dep ? String(d.members) : "–";
+  $("iTreasury").textContent = showData && d.treasury ? d.treasury : "–";
   const ex = T()?.explorer;
   $("iContracts").innerHTML = state.dep
     ? (ex ? `<a href="${ex}/address/${state.dep.token}" target="_blank">TUSDC</a> · <a href="${ex}/address/${state.dep.gate}" target="_blank">EntryGate</a>`
@@ -447,9 +450,10 @@ async function refresh() {
 
   // 4c. Plata
   title.textContent = "Plătește intrarea: 1 TUSDC";
-  sub.textContent = d.allowance >= FEE
+  sub.textContent = (d.allowance >= FEE
     ? "Permisiunea există deja. Rămâne doar plata (1 confirmare)."
-    : "Vei confirma de 2 ori în portofel: 1) Approve exact 1 TUSDC, 2) plata.";
+    : "Vei confirma de 2 ori în portofel: 1) Approve exact 1 TUSDC, 2) plata.")
+    + (d.treasury ? ` Tokenul ajunge direct în portofelul ${short(d.treasury)}.` : "");
   mainButton("Plătește 1 TUSDC", payFlow);
   show("btnFaucet", true);
 }
